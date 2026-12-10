@@ -11,6 +11,22 @@ from ticket_assistant.desk import ROOT, database, initialize
 
 
 class AnalystWorkflowTest(unittest.TestCase):
+    def test_password_loop_without_service(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("ticket_assistant.engine.encoder", return_value=None):
+            path = str(Path(tmp) / "password.sqlite3")
+            with patch.dict(os.environ, {"TICKET_DB": path}):
+                app = AppTest.from_file(str(ROOT / "app.py")).run()
+                app.text_area[0].input("I changed my password and now it's showing sign-in repeatedly")
+                app.button[0].click().run()
+                app.sidebar.radio[0].set_value("Analyst desk").run()
+                next(b for b in app.button if b.label == "Find relevant cases").click().run()
+                for source in ("IT-0001", "IT-0006"):
+                    self.assertTrue(any(source in m.value for m in app.markdown))
+                next(s for s in app.selectbox if s.label == "Narrow suggested fixes by service").select("Email").run()
+                self.assertTrue(any("IT-0006" in m.value for m in app.markdown))
+                self.assertFalse(any("IT-0001" in m.value for m in app.markdown))
+                self.assertFalse(app.exception)
+
     def test_incident_library_and_recommendation(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = str(Path(tmp) / "incidents.sqlite3")

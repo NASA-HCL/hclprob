@@ -39,15 +39,17 @@ def canonical_service(row):
     service_map = {"Email & Messaging": "Email", "Corporate VPN": "VPN", "SSO / IAM": "Access"}
     return app_map.get(row["application"], service_map.get(row["affected_service"], row["affected_service"]))
 SYMPTOMS = {
-    "password change": ("password change", "changed my password", "password reset", "reset my password", "new password"),
-    "repeated prompts": ("keeps asking", "keeps prompting", "repeatedly asks", "repeated sign-in", "prompts for credentials"),
+    "password change": ("password change", "changed my password", "password reset", "reset my password", "new password",
+                        "changed the password", "password was changed", "password has changed"),
+    "repeated prompts": ("keeps asking", "keeps prompting", "repeatedly asks", "repeated sign-in", "prompts for credentials",
+                         "sign in repeatedly", "sign in again and again", "sign in loop", "sign in over and over"),
     "outage": ("everyone", "entire branch", "whole office", "whole branch", "all users", "entire office"),
     "expired certificate": ("certificate expired", "expired certificate", "certificate has expired", "certificate is expired"),
     "quota": ("quota", "mailbox is full", "storage is full", "drive is full"),
     "offline mode": ("working offline", "work offline", "offline mode"),
     "stalled queue": ("stuck in the print queue", "stuck in queue", "jobs stuck", "stalled job", "print queue is stuck"),
     "paper jam": ("paper jam", "blocked paper path", "paper is jammed"),
-    "address change": ("address changed", "address change", "new ip address"),
+    "address change": ("address changed", "address has changed", "address was changed", "address change", "new ip address"),
     "lockout": ("account locked", "locked out", "too many failed attempts", "account is locked"),
     "mfa device": ("new phone", "replaced my phone", "replaced their phone", "replacement phone"),
     "permission": ("access denied", "permission denied", "missing permission"),
@@ -62,7 +64,10 @@ def hits(text, phrases):
 
 
 def signals(text):
-    clues = {label for label, phrases in SYMPTOMS.items() if hits(text, phrases)}
+    # Sign-in, sign in and sign‑in describe the same action in user reports.
+    normalized = re.sub(r"(?i)\bsign[\-‐‑– ]in\b", "sign in", text)
+    clues = {label for label, phrases in SYMPTOMS.items()
+             if hits(normalized, (phrase.replace("sign-in", "sign in") for phrase in phrases))}
     codes = re.findall(r"\b(?:aadsts\d+|(?:error|http)\s+\d{3,5}|[a-z]+_[a-z]+(?:_[a-z]+)+)\b", text, re.I)
     return clues | {c.lower() for c in codes}
 
@@ -138,10 +143,11 @@ def rank(title, description, assessment, history, feedback=None):
         semantic = cosine_similarity([embedding(query)], [embedding(d) for d in documents])[0]
     found = []
     query_signals = set(assessment["symptoms"])
-    phrases = [diagnostic_phrases(r["title"] + " " + r["details"]["symptoms"])
-               if r.get("details", {}).get("symptoms") else set() for r in history]
+    phrases = [diagnostic_phrases(document) for document in documents]
     frequencies = Counter(p for case in phrases for p in case)
-    query_phrases = diagnostic_phrases(query)
+    # A product name (e.g. "remote access") already counts as service evidence.
+    service_phrases = {p for names in SERVICES.values() for name in names for p in diagnostic_phrases(name)}
+    query_phrases = diagnostic_phrases(query) - service_phrases
     for i, row in enumerate(history):
         same_service = assessment["service"] == row["service"] != "Unknown"
         shared = sorted(query_signals & signals(documents[i]))
@@ -152,7 +158,12 @@ def rank(title, description, assessment, history, feedback=None):
         words = float(lexical[i])
         similarity = words if semantic is None else (words + max(0, float(semantic[i]))) / 2
         votes = (feedback or {}).get(row["id"], 0)
-        score = round(27 * same_service + 40 * bool(shared) + 33 * similarity + max(-6, min(6, votes)))
+        # When no app was named, two independent symptom clues can support a
+        # tentative match. Rare wording alone never earns this bonus.
+        context_points = 27 if same_service else 0
+        if assessment["service"] == "Unknown" and len(shared) >= 2:
+            context_points = 18
+        score = round(context_points + 40 * bool(shared) + 33 * similarity + max(-6, min(6, votes)))
         if score < CUTOFF or (not same_service and assessment["service"] != "Unknown"):
             continue
         reasons = ([row["service"]] if same_service else []) + shared

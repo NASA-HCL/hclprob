@@ -45,6 +45,8 @@ Restart the app after the first model download. The core search works offline wi
 
 The score gives up to 27 points for service, 40 for a shared diagnostic clue, and 33 for text similarity before feedback. For a known incoming service, candidates must match that service. These prototype weights describe the strength of the evidence. Estimating the probability of a successful fix requires independently verified outcomes.
 
+If the service is unknown, two shared symptom clues can contribute 18 context points in place of the 27 service points. For example, a password change followed by repeated sign-in prompts can match both VPN and Email cases. The analyst can narrow the results by service before trying a fix.
+
 ## Project layout
 
 ```text

@@ -9,7 +9,7 @@ Data: 68 solved tickets and 22 separate, hand-labelled starter test reports. Thr
 | Priority matches expected label | 21/22 |
 | Expected case in top 3 | 13/17 supported queries |
 | Withheld fixes for unsupported issues | 5/5 |
-| Median analysis time on this run | 110.1 ms |
+| Median analysis time on this run | 149.7 ms |
 
 ## Worked examples and observed outputs
 

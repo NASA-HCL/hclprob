@@ -55,6 +55,15 @@ def show_matches(db, row):
         return
     st.subheader("Suggested fixes")
     matches = json.loads(row["matches"])
+    if matches and a["service"] == "Unknown":
+        services = sorted({match["service"] for match in matches})
+        st.info("Which service is affected? Confirm it before trying a fix.")
+        if len(services) > 1:
+            selected_service = st.selectbox("Narrow suggested fixes by service", services,
+                                            index=None, placeholder="Show all candidate services",
+                                            key=f'match-service-{row["id"]}')
+            if selected_service:
+                matches = [match for match in matches if match["service"] == selected_service]
     if not matches:
         st.info("No reliable past fix found. Investigate or escalate, then record what resolved this ticket.")
         if row["status"] != "Resolved" and st.button("Search updated history"):
@@ -66,7 +75,7 @@ def show_matches(db, row):
         with st.container(border=True):
             source = result["source"]
             st.markdown(f'**{result.get("external_id") or label(source)} · {result["title"]}**')
-            st.caption(f'Match confidence {result["score"]}/100 · Evidence: {result["why"]}')
+            st.caption(f'{result["service"]} · Match confidence {result["score"]}/100 · Evidence: {result["why"]}')
             st.write(result["excerpt"])
             with st.expander("Source and analyst feedback"):
                 st.write(result["description"])
