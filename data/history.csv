@@ -1,0 +1,17 @@
+service,title,description,resolution
+VPN,Repeated sign-in after password change,Remote access keeps prompting for credentials after a password reset. Email still works.,The analyst refreshed the saved VPN credentials and verified a successful reconnect.
+VPN,Branch tunnel unavailable,Everyone at the branch lost VPN connectivity at the same time. No tunnel is available.,The network team restored the branch gateway and verified connectivity with two affected users.
+VPN,VPN certificate expired,The remote access client reports an expired certificate during connection.,The analyst renewed the approved client certificate and verified the connection.
+Email,Mailbox quota reached,Outlook cannot send mail because the mailbox is full. A quota warning appears.,The analyst helped the user archive mail under the retention policy and confirmed a test message was sent.
+Email,Email stuck offline,Outlook shows Working Offline even though other apps can connect.,The analyst turned off Work Offline and confirmed that Outlook synchronized.
+Email,Mailbox password prompts,Outlook repeatedly asks for credentials after a password change. Webmail works.,The analyst refreshed the mail account credentials and confirmed Outlook synchronized.
+Printing,Jobs stuck in printer queue,The shared printer is online but several documents remain stuck in the print queue.,The analyst cleared the stalled job with the owner and confirmed that a test page printed.
+Printing,Printer reports paper jam,The office printer has a paper jam and shows a blocked paper path.,The technician cleared the paper path using the device instructions and printed a test page.
+Printing,Printer offline after network change,The printer appears offline after its network address changed.,The analyst corrected the configured printer address and verified a test page.
+Access,Account locked after retries,The sign-in screen says account locked after too many failed attempts.,The service desk verified the employee identity and used its approved unlock procedure.
+Access,Authenticator unavailable on new phone,Employee replaced their phone and cannot receive MFA verification prompts.,The analyst verified identity and completed approved MFA re-enrolment on the replacement device.
+Access,Missing shared folder permission,Access denied on a shared folder. The employee can sign in normally.,The analyst obtained folder owner approval and restored the authorized group membership.
+Wi-Fi,Branch wireless outage,Everyone in the office lost wireless connectivity and the access point is offline.,The network team restored the access point and verified connections from multiple devices.
+Wi-Fi,Wireless certificate warning,The corporate Wi-Fi rejects the laptop because its wireless certificate expired.,The analyst renewed the approved wireless certificate and verified reconnection.
+Files,Storage quota exceeded,Cloud drive uploads fail with a storage quota warning and the drive is full.,The analyst helped the owner archive approved files and verified that uploads resumed.
+Files,Sync paused on laptop,The cloud drive client shows sync paused and files are not updating.,The analyst resumed synchronization and checked that a new test file appeared online.

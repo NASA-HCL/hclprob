@@ -1,0 +1,23 @@
+title,description,service,priority,source
+VPN sign-in loop,Since I changed my password remote access keeps asking me to sign in. Just me and I can still work via browser.,VPN,Low,1
+VPN unavailable,Our entire branch cannot start the shift. All users lost their tunnel.,VPN,High,2
+Remote access rejected,My client reports an expired certificate when connecting from home.,VPN,Urgency unknown,3
+Outlook sending failure,The mailbox is full and Outlook rejects new messages.,Email,Urgency unknown,4
+Outlook sync issue,The toolbar says Working Offline even with an internet connection.,Email,Urgency unknown,5
+Office printer stopped,Paper is jammed at the rear of the office printer.,Printing,Urgency unknown,8
+Printer unreachable,This printer stopped responding after getting a new IP address.,Printing,Urgency unknown,9
+Account locked,I made too many failed attempts. Only me affected and I cannot work.,Access,Medium,10
+MFA sign-in,I replaced my phone and no longer receive approval requests.,Access,Urgency unknown,11
+Wi-Fi interruption,The whole office has lost wireless and there is no workaround.,Wi-Fi,High,13
+Cloud drive uploads,Upload stopped because the drive is full.,Files,Urgency unknown,15
+Cloud drive not updating,The client says sync is paused on this machine.,Files,Urgency unknown,16
+VPN question,Something about remote access looks strange today.,VPN,Urgency unknown,0
+Something broke,It stopped working. Please help.,Unknown,Urgency unknown,0
+Printer display,The printer menu is now in another language.,Printing,Urgency unknown,0
+VPN keeps dropping,The tunnel disconnects exactly every ten minutes during a call.,VPN,Urgency unknown,0
+Outlook calendar,My calendar displays meetings in the wrong time zone.,Email,Urgency unknown,0
+Wireless login,Company wireless says the certificate expired when connecting.,Wi-Fi,Urgency unknown,14
+Email bounce,Senders receive a mailbox capacity exceeded notice when writing to me.,Email,Urgency unknown,4
+Printer will not start,My documents are all waiting behind yesterday's print job.,Printing,Urgency unknown,7
+Second factor challenge,My replacement handset has no sign-in approval notifications.,Access,Urgency unknown,11
+VPN branch incident,All twenty colleagues at our depot have stopped working because the tunnel is down.,VPN,High,2
